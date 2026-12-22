@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STUDYFLOW // GT</title>
+  <style>
+    :root {
+      --bg: #0d0f12;
+      --surface: rgba(22, 25, 32, 0.28);
+      --surface-solid: #161920;
+      --surface-2: rgba(31, 36, 46, 0.34);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f8;
+      --muted: #d0d7e2;
+      --guards-red: #d5001c;
+      --racing-yellow: #f5c400;
+      --ok: #22c55e;
+      --car-opacity: 0.72;
+      --car-filter: contrast(1.06) saturate(1.1);
+      --vignette: radial-gradient(circle at 50% 50%, transparent 45%, rgba(10, 12, 16, 0.55) 100%);
+    }
+
+    [data-theme="light"] {
+      --bg: #eceae4;
+      --surface: rgba(255, 255, 255, 0.30);
+      --surface-solid: #ffffff;
+      --surface-2: rgba(242, 240, 235, 0.38);
+      --border: rgba(20, 23, 28, 0.16);
+      --text: #14171c;
+      --muted: #2d3440;
+      --car-opacity: 0.62;
+      --car-filter: contrast(1.04) saturate(1.08);
+      --vignette: radial-gradient(circle at 50% 50%, transparent 48%, rgba(236, 234, 228, 0.45) 100%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] body {
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Motorsport top stripe */
+    .top-stripe {
+      height: 5px;
+      background: linear-gradient(90deg, var(--bg) 0%, #111 45%, var(--guards-red) 72%, var(--racing-yellow) 100%);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    /* Real-life GT3 RS background layer */
+    .bg-911 {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .bg-911 img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: var(--car-opacity);
+      filter: var(--car-filter);
+      transform: scale(1.02);
+    }
+
+    .bg-911::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--vignette);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 13px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { border-color: var(--guards-red); }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--guards-red);
+      border-color: var(--guards-red);
+      color: #fff;
+    }
+
+    .btn-copilot {
+      border-color: var(--racing-yellow);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tabs button {
+      border: none;
+      background: transparent;
+      padding: 7px 12px;
+    }
+
+    .tabs button.active {
+      background: var(--guards-red);
+      color: #fff;
+    }
+
+    input, select, textarea {
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--guards-red);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card.done { opacity: 0.85; border-left-color: var(--ok); }
+
+    .card-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .title { font-weight: 700; font-size: 1rem; }
+    .card.done .title { text-decoration: line-through; color: var(--muted); }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+
+    .grade-badge {
+      background: rgba(34, 197, 94, 0.24);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #4ade80;
+    }
+
+    [data-theme="light"] .grade-badge { color: #15803d; }
+
+    .priority-high { color: #ff4d63; }
+    .priority-medium { color: var(--racing-yellow); }
+    [data-theme="light"] .priority-medium { color: #a16207; }
+
+    .card-actions { display: flex; gap: 6px; }
+
+    dialog {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: min(460px, 92vw);
+      text-shadow: none;
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+
+    .field { display: grid; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 0.82rem; color: var(--muted); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* GT Copilot slide-over drawer */
+    .copilot-drawer {
+      position: fixed;
+      top: 5px;
+      right: 0;
+      bottom: 0;
+      width: min(400px, 100vw);
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border);
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(105%);
+      transition: transform 0.22s ease;
+      text-shadow: none;
+    }
+
+    .copilot-drawer.open { transform: translateX(0); }
+
+    .copilot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .copilot-head h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .copilot-key-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      display: none;
+      gap: 8px;
+    }
+
+    .copilot-key-bar.show { display: flex; }
+    .copilot-key-bar input { flex: 1; background: var(--bg); }
+
+    .copilot-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .copilot-chips button {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .copilot-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      border: 1px solid var(--border);
+      max-width: 92%;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--guards-red);
+      border-color: var(--guards-red);
+      color: #fff;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--surface-2);
+    }
+
+    .copilot-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .copilot-form input {
+      flex: 1;
+      background: var(--bg);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--surface-solid);
+      border: 1px solid var(--guards-red);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      text-shadow: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"></div>
+
+  <div class="bg-911" aria-hidden="true">
+    <img
+      id="gt3rsBg"
+      src="https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=2000&q=85"
+      alt=""
+      referrerpolicy="no-referrer"
+    />
+  </div>
+
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>STUDYFLOW // GT</h1>
+        <p>Assignment cockpit with grades, filters &amp; GT3 RS backdrop</p>
+      </div>
+      <div class="actions">
+        <button id="copilotBtn" class="btn-copilot" type="button">AI Copilot</button>
+        <button id="loadExamplesBtn" type="button">Load Examples</button>
+        <button id="themeBtn" type="button">Chalk White</button>
+        <button id="addBtn" class="btn-primary" type="button">+ New Task</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-val" id="pendingCount">0</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-val" id="doneCount">0</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div>
+          <div class="stat-label">Due Soon / Overdue</div>
+          <div class="stat-val" id="urgentCount">0</div>
+        </div>
+      </div>
+      <div class="stat">
+        <div>
+          <div class="stat-label">Tach Progress</div>
+          <div class="stat-val" id="progressVal">0%</div>
+        </div>
+        <svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="20" stroke="var(--border)" stroke-width="5" fill="none" />
+          <circle id="tachRing" cx="26" cy="26" r="20" stroke="var(--guards-red)" stroke-width="5" fill="none"
+                  stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="125.66"
+                  transform="rotate(-90 26 26)" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="tabs" id="tabs">
+        <button data-filter="all" class="active" type="button">All</button>
+        <button data-filter="pending" type="button">Pending</button>
+        <button data-filter="completed" type="button">Completed</button>
+      </div>
+      <input id="searchInput" type="search" placeholder="Search tasks..." />
+      <select id="subjectFilter">
+        <option value="all">All Subjects</option>
+      </select>
+      <select id="sortSelect">
+        <option value="due">Sort: Due Date</option>
+        <option value="priority">Sort: Priority</option>
+        <option value="subject">Sort: Subject</option>
+      </select>
+    </section>
+
+    <section class="list" id="taskList"></section>
+  </div>
+
+  <!-- GT Copilot Drawer -->
+  <aside class="copilot-drawer" id="copilotDrawer" aria-label="GT Copilot">
+    <div class="copilot-head">
+      <h2>GT Copilot</h2>
+      <div style="display:flex; gap:6px;">
+        <button id="toggleKeyBtn" type="button" style="padding:6px 10px; font-size:0.78rem;">API Key</button>
+        <button id="closeCopilotBtn" type="button" style="padding:6px 10px; font-size:0.78rem;">×</button>
+      </div>
+    </div>
+
+    <div class="copilot-key-bar" id="keyBar">
+      <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key..." />
+      <button id="saveKeyBtn" type="button" class="btn-primary">Save</button>
+    </div>
+
+    <div class="copilot-chips" id="copilotChips">
+      <button type="button" data-prompt="Sort my pending assignments in the best order to finish them.">Sort my tasks</button>
+      <button type="button" data-prompt="Which assignments are urgent or overdue right now?">What's urgent?</button>
+      <button type="button" data-prompt="Build a quick 3-step study plan for today based on my tasks.">Today's plan</button>
+      <button type="button" data-prompt="Study flow mode: give me hints only and check my work one step at a time.">Study flow</button>
+    </div>
+
+    <div class="copilot-messages" id="copilotMessages"></div>
+
+    <form class="copilot-form" id="copilotForm">
+      <input id="copilotInput" placeholder="Ask me to sort tasks or help study..." autocomplete="off" />
+      <button type="submit" class="btn-primary">Send</button>
+    </form>
+  </aside>
+
+  <dialog id="taskModal">
+    <form method="dialog" id="taskForm">
+      <h2 id="modalTitle" style="margin:0 0 14px;">New Assignment</h2>
+      <input type="hidden" id="taskId" />
+      <div class="field">
+        <label for="titleInput">Title</label>
+        <input id="titleInput" required placeholder="e.g., Algebra Problem Set 6" />
+      </div>
+      <div class="field">
+        <label for="subjectInput">Subject</label>
+        <input id="subjectInput" required placeholder="e.g., Algebra" />
+      </div>
+      <div class="field">
+        <label for="dueInput">Due Date</label>
+        <input id="dueInput" type="date" required />
+      </div>
+      <div class="field">
+        <label for="priorityInput">Priority</label>
+        <select id="priorityInput">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gradeInput">Grade (optional, for completed work)</label>
+        <input id="gradeInput" placeholder="e.g., 94% (A) or 19/20" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "studyflow_gt_tasks_v1";
+    const THEME_KEY = "studyflow_gt_theme_v1";
+    const API_KEY_STORAGE = "studyflow_gt_api_key_v1";
+    const SUBJECT_COLORS = {
+      Algebra: "#d5001c",
+      English: "#f5c400",
+      Biology: "#22c55e",
+      History: "#38bdf8",
+      Chemistry: "#a855f7"
+    };
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const offsetDate = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+
+    const EXAMPLES = [
+      { id: "ex-1", title: "Linear Functions Worksheet", subject: "Algebra", due: todayStr(), priority: "high", done: false, grade: "" },
+      { id: "ex-2", title: "Short Story Theme Notes", subject: "English", due: offsetDate(2), priority: "medium", done: false, grade: "" },
+      { id: "ex-3", title: "Cell Membrane Lab Prep", subject: "Biology", due: offsetDate(4), priority: "medium", done: false, grade: "" },
+      { id: "ex-4", title: "Primary Source Timeline", subject: "History", due: offsetDate(-1), priority: "high", done: false, grade: "" },
+      { id: "ex-5", title: "Quadratic Equations Quiz", subject: "Algebra", due: offsetDate(-4), priority: "high", done: true, grade: "94% (A)" },
+      { id: "ex-6", title: "Lab Report: Osmosis", subject: "Biology", due: offsetDate(-7), priority: "medium", done: true, grade: "19/20 (95%)" },
+      { id: "ex-7", title: "Essay Draft: Narrative Voice", subject: "English", due: offsetDate(-10), priority: "low", done: true, grade: "A-" }
+    ];
+
+    let state = {
+      tasks: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || EXAMPLES.slice(),
+      filter: "all",
+      search: "",
+      subject: "all",
+      sort: "due"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // Fallback to another real Porsche photo if the primary URL fails to load
+    const bgImg = $("gt3rsBg");
+    bgImg.addEventListener("error", () => {
+      if (bgImg.dataset.fallbackApplied) return;
+      bgImg.dataset.fallbackApplied = "1";
+      bgImg.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Porsche_911_GT3_RS_%28992%29_IMG_7968.jpg/1920px-Porsche_911_GT3_RS_%28992%29_IMG_7968.jpg";
+    });
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      $("themeBtn").textContent = theme === "dark" ? "Chalk White" : "Cockpit Dark";
+    }
+
+    function subjectColor(subj) {
+      return SUBJECT_COLORS[subj] || "#d5001c";
+    }
+
+    function render() {
+      saveTasks();
+      const subjects = [...new Set(state.tasks.map((t) => t.subject))].sort();
+      const sel = $("subjectFilter");
+      const curSubj = state.subject;
+      sel.innerHTML = '<option value="all">All Subjects</option>' +
+        subjects.map((s) => `<option value="${s}">${s}</option>`).join("");
+      sel.value = subjects.includes(curSubj) ? curSubj : "all";
+      state.subject = sel.value;
+
+      const total = state.tasks.length;
+      const done = state.tasks.filter((t) => t.done).length;
+      const pending = total - done;
+      const urgent = state.tasks.filter((t) => !t.done && t.due <= offsetDate(1)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      $("pendingCount").textContent = pending;
+      $("doneCount").textContent = done;
+      $("urgentCount").textContent = urgent;
+      $("progressVal").textContent = `${pct}%`;
+
+      const circ = 2 * Math.PI * 20;
+      $("tachRing").style.strokeDashoffset = circ - (pct / 100) * circ;
+
+      const rank = { high: 0, medium: 1, low: 2 };
+      const filtered = state.tasks
+        .filter((t) => {
+          if (state.filter === "pending" && t.done) return false;
+          if (state.filter === "completed" && !t.done) return false;
+          if (state.subject !== "all" && t.subject !== state.subject) return false;
+          if (state.search && !`${t.title}${t.subject}`.toLowerCase().includes(state.search.toLowerCase())) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (state.sort === "priority") return rank[a.priority] - rank[b.priority];
+          if (state.sort === "subject") return a.subject.localeCompare(b.subject);
+          return a.due.localeCompare(b.due);
+        });
+
+      const list = $("taskList");
+      if (!filtered.length) {
+        list.innerHTML = '<div class="card">No assignments match your current filter.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map((t) => `
+        <article class="card ${t.done ? "done" : ""}" style="border-left-color:${t.done ? "var(--ok)" : subjectColor(t.subject)}">
+          <div class="card-left">
+            <input class="check" type="checkbox" ${t.done ? "checked" : ""} data-toggle="${t.id}" aria-label="Toggle ${t.title}" />
+            <div>
+              <div class="title">${escapeHtml(t.title)}</div>
+              <div class="meta">
+                <span class="badge">${escapeHtml(t.subject)}</span>
+                <span>Due ${t.due}</span>
+                <span class="priority-${t.priority}">Priority: ${t.priority.toUpperCase()}</span>${t.done && t.grade ? `<span class="badge grade-badge">Grade: ${escapeHtml(t.grade)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="button" data-edit="${t.id}">Edit</button>
+            <button type="button" data-del="${t.id}">Delete</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function openModal(task = null) {
+      $("modalTitle").textContent = task ? "Edit Assignment" : "New Assignment";
+      $("taskId").value = task ? task.id : "";
+      $("titleInput").value = task ? task.title : "";
+      $("subjectInput").value = task ? task.subject : "";
+      $("dueInput").value = task ? task.due : todayStr();
+      $("priorityInput").value = task ? task.priority : "medium";
+      $("gradeInput").value = task ? task.grade || "" : "";
+      $("taskModal").showModal();
+    }
+
+    $("addBtn").addEventListener("click", () => openModal());
+    $("cancelBtn").addEventListener("click", () => $("taskModal").close());
+
+    $("taskForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = $("taskId").value || "t-" + Date.now();
+      const payload = {
+        id,
+        title: $("titleInput").value.trim(),
+        subject: $("subjectInput").value.trim(),
+        due: $("dueInput").value,
+        priority: $("priorityInput").value,
+        grade: $("gradeInput").value.trim(),
+        done: state.tasks.find((t) => t.id === id)?.done || false
+      };
+      const idx = state.tasks.findIndex((t) => t.id === id);
+      if (idx >= 0) state.tasks[idx] = payload;
+      else state.tasks.unshift(payload);
+      $("taskModal").close();
+      showToast("Assignment saved");
+      render();
+    });
+
+    $("taskList").addEventListener("click", (e) => {
+      const id = e.target.dataset.toggle || e.target.dataset.edit || e.target.dataset.del;
+      if (!id) return;
+      if (e.target.dataset.toggle) {
+        const t = state.tasks.find((x) => x.id === id);
+        if (t) {
+          t.done = !t.done;
+          showToast(t.done ? "Marked completed" : "Moved back to pending");
+          render();
+        }
+      } else if (e.target.dataset.edit) {
+        openModal(state.tasks.find((x) => x.id === id));
+      } else if (e.target.dataset.del) {
+        state.tasks = state.tasks.filter((x) => x.id !== id);
+        showToast("Assignment deleted");
+        render();
+      }
+    });
+
+    $("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-filter]");
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    $("searchInput").addEventListener("input", (e) => { state.search = e.target.value; render(); });
+    $("subjectFilter").addEventListener("change", (e) => { state.subject = e.target.value; render(); });
+    $("sortSelect").addEventListener("change", (e) => { state.sort = e.target.value; render(); });
+
+    $("loadExamplesBtn").addEventListener("click", () => {
+      state.tasks = EXAMPLES.map((x) => ({ ...x }));
+      showToast("Loaded 7 example assignments");
+      render();
+    });
+
+    $("themeBtn").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    // --- GT Copilot logic ---
+    function addChatMessage(text, role = "ai") {
+      const box = $("copilotMessages");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function localQuickSort(promptText) {
+      const rank = { high: 0, medium: 1, low: 2 };
+      const pending = state.tasks
+        .filter((t) => !t.done)
+        .sort((a, b) => a.due.localeCompare(b.due) || rank[a.priority] - rank[b.priority]);
+      if (!pending.length) {
+        return "All assignments are complete! Add a new task or click Load Examples to test sorting.";
+      }
+      if (/study flow|hint/i.test(promptText)) {
+        return "Study Flow ready. Paste a question or pick one of your pending tasks, and I'll guide you one step at a time. (Add a Gemini API key in the top bar for full live AI responses.)";
+      }
+      const lines = pending.map((t, i) => {
+        const tag = t.due < todayStr() ? "OVERDUE" : t.due === todayStr() ? "DUE TODAY" : `Due ${t.due}`;
+        return `${i + 1}. ${t.title} (${t.subject}) — ${tag}, ${t.priority.toUpperCase()}`;
+      });
+      return `Here's the best order to tackle your pending work:\n\n${lines.join("\n")}\n\nTip: Click "API Key" above to connect Gemini for custom Q&A and study coaching.`;
+    }
+
+    async function askCopilot(userText) {
+      const text = userText.trim();
+      if (!text) return;
+      addChatMessage(text, "user");
+      const thinking = addChatMessage("Thinking...", "ai");
+
+      const apiKey = (localStorage.getItem(API_KEY_STORAGE) || "").trim();
+      if (!apiKey) {
+        thinking.textContent = localQuickSort(text);
+        return;
+      }
+
+      const taskSummary = state.tasks
+        .map((t) => `- [${t.done ? "DONE" : "PENDING"}] ${t.title} | ${t.subject} | Due ${t.due} | Priority: ${t.priority}${t.grade ? " | Grade: " + t.grade : ""}`)
+        .join("\n");
+
+      const systemInstruction =
+        `You are the GT Copilot inside the STUDYFLOW // GT app. Today's date is ${todayStr()}.\n` +
+        `Help the user sort out assignments, prioritize what to do first, and coach them with concise hints when asked for study flow.\n` +
+        `Current tasks:\n${taskSummary || "(none)"}`;
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: [{ role: "user", parts: [{ text }] }]
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "API request failed");
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "No response received.";
+        thinking.textContent = reply;
+      } catch (err) {
+        thinking.textContent = `Could not reach Gemini (${err.message}).\n\nFallback sort:\n${localQuickSort(text)}`;
+      }
+    }
+
+    $("copilotBtn").addEventListener("click", () => {
+      $("copilotDrawer").classList.add("open");
+      if (!$("copilotMessages").children.length) {
+        addChatMessage("GT Copilot online. Ask me to sort your assignments, flag what's urgent, or switch into study flow hints.", "ai");
+      }
+    });
+    $("closeCopilotBtn").addEventListener("click", () => $("copilotDrawer").classList.remove("open"));
+    $("toggleKeyBtn").addEventListener("click", () => {
+      $("keyBar").classList.toggle("show");
+      $("apiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+    });
+    $("saveKeyBtn").addEventListener("click", () => {
+      localStorage.setItem(API_KEY_STORAGE, $("apiKeyInput").value.trim());
+      $("keyBar").classList.remove("show");
+      showToast("API key saved in browser");
+    });
+    $("copilotChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-prompt]");
+      if (btn) askCopilot(btn.dataset.prompt);
+    });
+    $("copilotForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = $("copilotInput").value;
+      $("copilotInput").value = "";
+      askCopilot(val);
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    render();
+  </script>
+</body>
+</html>
